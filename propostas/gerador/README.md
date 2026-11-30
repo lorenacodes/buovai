@@ -45,6 +45,7 @@ A tabela de assinatura e o rodapé entram sozinhos no final.
 - Deixe claro o que fica fora do escopo e qualquer coisa que dependa do cliente.
 - Sem travessões, superlativos, urgência ou promessas que não dependem de você.
 - Números de exemplo precisam ser identificados como exemplo.
+- Em Investimento, a forma de pagamento é sempre "**Pagamento:** a combinar."
 
 ## Requisitos
 

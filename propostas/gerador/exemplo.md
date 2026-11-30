@@ -54,7 +54,7 @@ O prazo começa quando a proposta for aprovada e você me enviar as fotos e a li
 | Cardápio digital com painel | R$ 0.000 |
 | **Total** | **R$ 0.000** |
 
-**Pagamento:** 50% na aprovação e 50% na entrega, por PIX ou boleto.
+**Pagamento:** a combinar.
 
 **Condições**
 
