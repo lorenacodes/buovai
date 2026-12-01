@@ -140,7 +140,7 @@ for b in blocos:
         espaco(d.paragraphs[-1], 0, 8)
     elif tipo == 'tabela':
         valor = bool(re.search('valor', b['cabecalho'][-1], re.I))
-        total = bool(b['linhas']) and re.fullmatch(r'\*\*total\*\*', b['linhas'][-1][0], re.I) is not None
+        total = bool(b['linhas']) and re.fullmatch(r'\*\*total\b[^*]*\*\*', b['linhas'][-1][0], re.I) is not None
         n = len(b['cabecalho'])
         if valor:
             larguras = [Emu(int(largura_util * 0.78)), Emu(int(largura_util * 0.22))]

@@ -104,13 +104,16 @@ const CSS_RODAPE = `.rodape{display:flex;justify-content:space-between;align-ite
 function htmlProposta(d, blocos) {
   const corpo = [];
   let primeiro = true;
-  for (const b of blocos) {
+  // A última seção (Para aprovar) fica na mesma página da assinatura.
+  const ultimaSecao = blocos.map(b => b.tipo).lastIndexOf('titulo');
+  for (const [idx, b] of blocos.entries()) {
+    if (idx === ultimaSecao && idx > 0) corpo.push('<div class="fim">');
     if (b.tipo === 'titulo') { corpo.push(primeiro ? `<h1>${inline(b.texto)}</h1>` : `<h2>${inline(b.texto)}</h2>`); primeiro = false; }
     else if (b.tipo === 'subtitulo') corpo.push(`<p class="rot">${inline(b.texto)}</p>`);
     else if (b.tipo === 'paragrafo') corpo.push(`<p>${inline(b.texto)}</p>`);
     else if (b.tipo === 'lista') corpo.push(`<${b.ordenada ? 'ol' : 'ul'}>${b.itens.map(t => `<li>${inline(t)}</li>`).join('')}</${b.ordenada ? 'ol' : 'ul'}>`);
     else if (b.tipo === 'tabela') {
-      const total = b.linhas.length && /^\*\*total\*\*$/i.test(b.linhas[b.linhas.length - 1][0]);
+      const total = b.linhas.length && /^\*\*total\b[^*]*\*\*$/i.test(b.linhas[b.linhas.length - 1][0]);
       const valor = /valor/i.test(b.cabecalho[b.cabecalho.length - 1] || '');
       corpo.push(`<table class="${valor ? 'val' : ''}"><tr>${b.cabecalho.map(c => `<th>${inline(c)}</th>`).join('')}</tr>${b.linhas.map((r, k) => `<tr class="${total && k === b.linhas.length - 1 ? 'total' : ''}">${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`);
     }
@@ -123,7 +126,7 @@ ${CSS_CAPA}
 h1{font:300 19pt/1.3 'Lexend Exa',sans-serif;letter-spacing:-.02em;margin:0 0 10pt;color:#1b1c17}
 h2{font:400 13.5pt/1.3 'Lexend Exa',sans-serif;letter-spacing:-.02em;margin:24pt 0 8pt;color:#1b1c17;break-after:avoid}
 p{margin:0 0 9pt}b{font-weight:700}
-table{width:100%;border-collapse:collapse;margin:6pt 0 12pt;font-size:9.5pt;break-inside:avoid}
+table{width:100%;border-collapse:collapse;margin:6pt 0 12pt;font-size:9.5pt}tr{break-inside:avoid}
 th{text-align:left;font-weight:600;color:#55564c;background:#f4f3ee;padding:6pt 9pt;border-bottom:1px solid #dddbd0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 td{padding:7pt 9pt;border-bottom:1px solid #e8e6dd;vertical-align:top}
 td:first-child{padding-right:16pt;width:32%}
@@ -138,7 +141,7 @@ ${CSS_RODAPE}
 </style></head><body>
 ${htmlCapa(d)}
 ${corpo.join('\n')}
-<div class="fim">
+${ultimaSecao > 0 ? '' : '<div class="fim">'}
 <table class="ass"><tr><th></th><th>buov.ai</th><th>${esc(d.cliente)}</th></tr>
 <tr><td>Nome</td><td>${esc(CONTATO.nome)}</td><td></td></tr><tr><td>Data</td><td></td><td></td></tr><tr><td>Assinatura</td><td></td><td></td></tr></table>
 ${htmlRodape()}
@@ -158,7 +161,7 @@ async function main() {
   const saida = path.resolve(process.argv[3] || path.join(path.dirname(entrada), 'saida'));
   fs.mkdirSync(saida, { recursive: true });
   const { dados, blocos } = lerProposta(entrada);
-  const nomeBase = `Proposta ${dados.cliente}`;
+  const nomeBase = `Proposta ${dados.titulo} ${dados.cliente}`;
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'proposta-'));
 
   const b = await chromium.launch();
