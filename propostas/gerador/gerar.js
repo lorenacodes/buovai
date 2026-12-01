@@ -115,7 +115,9 @@ function htmlProposta(d, blocos) {
     else if (b.tipo === 'tabela') {
       const total = b.linhas.length && /^\*\*total\b[^*]*\*\*$/i.test(b.linhas[b.linhas.length - 1][0]);
       const valor = /valor/i.test(b.cabecalho[b.cabecalho.length - 1] || '');
-      corpo.push(`<table class="${valor ? 'val' : ''}"><tr>${b.cabecalho.map(c => `<th>${inline(c)}</th>`).join('')}</tr>${b.linhas.map((r, k) => `<tr class="${total && k === b.linhas.length - 1 ? 'total' : ''}">${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`);
+      // Tabela curta não se divide; a longa repete o cabeçalho na página seguinte.
+      const curta = b.linhas.length <= 6;
+      corpo.push(`<table class="${valor ? 'val' : ''}${curta ? ' inteira' : ''}"><thead><tr>${b.cabecalho.map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead>${b.linhas.map((r, k) => `<tr class="${total && k === b.linhas.length - 1 ? 'total' : ''}">${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`);
     }
   }
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta comercial · ${esc(d.titulo)} · ${esc(d.cliente)}</title>${FONTES}
@@ -126,7 +128,7 @@ ${CSS_CAPA}
 h1{font:300 19pt/1.3 'Lexend Exa',sans-serif;letter-spacing:-.02em;margin:0 0 10pt;color:#1b1c17}
 h2{font:400 13.5pt/1.3 'Lexend Exa',sans-serif;letter-spacing:-.02em;margin:24pt 0 8pt;color:#1b1c17;break-after:avoid}
 p{margin:0 0 9pt}b{font-weight:700}
-table{width:100%;border-collapse:collapse;margin:6pt 0 12pt;font-size:9.5pt}tr{break-inside:avoid}
+table{width:100%;border-collapse:collapse;margin:6pt 0 12pt;font-size:9.5pt}tr{break-inside:avoid}table.inteira{break-inside:avoid}thead{display:table-header-group}
 th{text-align:left;font-weight:600;color:#55564c;background:#f4f3ee;padding:6pt 9pt;border-bottom:1px solid #dddbd0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 td{padding:7pt 9pt;border-bottom:1px solid #e8e6dd;vertical-align:top}
 td:first-child{padding-right:16pt;width:32%}

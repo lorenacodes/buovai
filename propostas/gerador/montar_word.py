@@ -142,8 +142,10 @@ for b in blocos:
         valor = bool(re.search('valor', b['cabecalho'][-1], re.I))
         total = bool(b['linhas']) and re.fullmatch(r'\*\*total\b[^*]*\*\*', b['linhas'][-1][0], re.I) is not None
         n = len(b['cabecalho'])
-        if valor:
-            larguras = [Emu(int(largura_util * 0.78)), Emu(int(largura_util * 0.22))]
+        if valor and n == 2:
+            larguras = [Emu(int(largura_util * 0.74)), Emu(int(largura_util * 0.26))]
+        elif valor and n == 3:
+            larguras = [Emu(int(largura_util * f)) for f in (0.32, 0.44, 0.24)]
         elif n == 2:
             larguras = [Emu(int(largura_util * 0.32)), Emu(int(largura_util * 0.68))]
         else:
