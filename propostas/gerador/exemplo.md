@@ -58,8 +58,7 @@ O prazo começa quando a proposta for aprovada e você me enviar as fotos e a li
 
 **Condições**
 
-1. Proposta válida por 15 dias.
-2. Qualquer pedido fora do que está nesta proposta é orçado antes de ser feito.
+1. Qualquer pedido fora do que está nesta proposta é orçado antes de ser feito.
 
 ## Para aprovar
 
