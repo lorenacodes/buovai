@@ -39,7 +39,7 @@
 
   let projects = [];
 
-  // Prints reais do sistema da Trilhar, com dados sensíveis borrados.
+  // Prints do sistema da Trilhar com dados fictícios.
   // Os 4 primeiros alimentam o mockup interativo (abas + crossfade); o
   // modal de detalhe completo usa os mesmos 4, na mesma ordem.
   // Ilustração (não é screenshot real) do portal do cliente: sistema
@@ -75,10 +75,8 @@
   ];
 
   const TRILHAR_SHOTS = [
-    { key: "vg", label: "Visão geral", src: "assets/caso-contab-visao-geral-v3.jpg", caption: "O escritório acompanha clientes, documentos e financeiro num só painel." },
-    { key: "cl", label: "Ficha do cliente", src: "assets/caso-contab-cliente-v3.jpg", caption: "Cada cliente reúne dados cadastrais, boletos, documentos, pendências e histórico." },
-    { key: "fin", label: "Financeiro", src: "assets/caso-contab-financeiro-v3.jpg", caption: "Boletos organizados por ano, mês e dia, com status e vencimento de cada um." },
-    { key: "cat", label: "Categorias personalizáveis", src: "assets/caso-contab-categorias-v2.jpg", caption: "O escritório cria as próprias categorias de documentos, define quem pode enviar cada uma e quais têm valor financeiro." },
+    { key: "vg", label: "Visão geral", src: "assets/caso-contab-visao-geral-v4.jpg", caption: "O escritório acompanha clientes, documentos e financeiro num só painel. Dados fictícios." },
+    { key: "fin", label: "Financeiro", src: "assets/caso-contab-financeiro-v4.jpg", caption: "Boletos organizados por ano, mês e dia, com status e vencimento de cada um. Dados fictícios." },
     { key: "pc", label: "Portal do cliente", src: "assets/caso-contab-portal-cliente-v4.jpg", alt: "Portal do cliente: início com boletos em aberto, alertas e próximos vencimentos", caption: "Cada cliente entra com o próprio acesso e vê só o que é dele: total em aberto, alertas de vencimento e próximos boletos. Dados fictícios." },
     { key: "cc", label: "No celular: cliente", src: "assets/caso-contab-celular-cliente-v1.jpg", alt: "Portal do cliente no celular: início, boletos e menu", caption: "O cliente vê os boletos, baixa e avisa que pagou direto do celular. Também pode instalar como app. Dados fictícios." },
     { key: "ca", label: "No celular: escritório", src: "assets/caso-contab-celular-admin-v1.jpg", alt: "Painel administrativo no celular: visão geral e clientes", caption: "O escritório acompanha clientes, pendências e financeiro de onde estiver, pelo celular. Dados fictícios." },
@@ -114,7 +112,7 @@
       portalKeys: ["pc", "cc"],
       portalUrlLabel: "trilhar · portal do cliente",
       heading: 'Um portal para um escritório de contabilidade, <span style="color:#457528">feito para a rotina dele.</span>',
-      intro: "O administrador publica boletos e documentos, e o cliente acessa o portal para pagar. Abra o caso para ver as telas e o detalhamento técnico, com os dados pessoais borrados.",
+      intro: "O administrador publica boletos e documentos, e o cliente acessa o portal para pagar. Abra o caso para ver as telas e o detalhamento técnico, com dados fictícios.",
       // Bolha de vídeo com o depoimento (muda, em loop) direto por cima
       // do mockup, pra dar a sensação de "ela explicando o problema
       // enquanto as telas vão passando atrás" — antes era uma seção
@@ -325,6 +323,10 @@
         const active = b.getAttribute("data-case-tab") === tab;
         b.style.background = active ? "#0e0f0b" : "transparent";
         b.style.color = active ? "#fffceb" : "#0e0f0b";
+        if (active && b.parentElement && b.parentElement.scrollWidth > b.parentElement.clientWidth) {
+          const sc = b.parentElement;
+          sc.scrollLeft = Math.max(0, b.offsetLeft - (sc.clientWidth - b.offsetWidth) / 2);
+        }
       });
       if (labelEl) labelEl.textContent = "//" + String(i + 1).padStart(2, "0") + " " + shots[i].label;
       if (urlEl) urlEl.textContent = (copy.portalKeys || []).includes(tab) ? copy.portalUrlLabel : copy.urlLabel;
