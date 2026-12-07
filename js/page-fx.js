@@ -232,7 +232,7 @@
 
   // ---- initGuide: robô que acompanha a rolagem e anota a seção ativa ----
   function initGuide() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Anima mesmo com "reduzir movimento" ligado no sistema (ver hero-anim.js).
     // Em telas pequenas o robô flutuante atrapalha mais do que ajuda
     // (pedido da Lorena) — desativado abaixo de 640px.
     if (window.innerWidth < 640) return;
@@ -598,7 +598,8 @@
   function initFooterBot() {
     const ft = document.querySelector("footer");
     if (!ft) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // O robô do rodapé anima mesmo com "reduzir movimento" ligado no sistema (ver hero-anim.js).
+    const reduce = false;
     // Fica no canto do rodapé, fora da coluna da logo/foto: evita três
     // círculos (logo, foto, robô) empilhados na mesma posição (pedido
     // da Lorena).

@@ -11,7 +11,11 @@
   const hero = document.getElementById("hero");
   if (!hero) return;
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // O robô é a marca do site e os movimentos dele são leves. Em muitos
+  // computadores o Windows está com "efeitos de animação" desligado (ou em
+  // economia de energia), o navegador avisa "reduzir movimento" e o robô
+  // ficava parado (relato da Lorena). Por isso ele anima sempre.
+  const reduceMotion = false;
 
   const rf = {
     hero,
