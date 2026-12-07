@@ -79,7 +79,9 @@
     { key: "cl", label: "Ficha do cliente", src: "assets/caso-contab-cliente-v3.jpg", caption: "Cada cliente reúne dados cadastrais, boletos, documentos, pendências e histórico." },
     { key: "fin", label: "Financeiro", src: "assets/caso-contab-financeiro-v3.jpg", caption: "Boletos organizados por ano, mês e dia, com status e vencimento de cada um." },
     { key: "cat", label: "Categorias personalizáveis", src: "assets/caso-contab-categorias-v2.jpg", caption: "O escritório cria as próprias categorias de documentos, define quem pode enviar cada uma e quais têm valor financeiro." },
-    { key: "pc", label: "Portal do cliente", illustration: true, caption: "Cada cliente entra com o próprio acesso e vê só o que é dele: boletos em aberto e pagos, comprovantes e documentos fixos. Ilustração, pois o sistema está em produção." },
+    { key: "pc", label: "Portal do cliente", src: "assets/caso-contab-portal-cliente-v4.jpg", alt: "Portal do cliente: início com boletos em aberto, alertas e próximos vencimentos", caption: "Cada cliente entra com o próprio acesso e vê só o que é dele: total em aberto, alertas de vencimento e próximos boletos. Dados fictícios." },
+    { key: "cc", label: "No celular: cliente", src: "assets/caso-contab-celular-cliente-v1.jpg", alt: "Portal do cliente no celular: início, boletos e menu", caption: "O cliente vê os boletos, baixa e avisa que pagou direto do celular. Também pode instalar como app. Dados fictícios." },
+    { key: "ca", label: "No celular: escritório", src: "assets/caso-contab-celular-admin-v1.jpg", alt: "Painel administrativo no celular: visão geral e clientes", caption: "O escritório acompanha clientes, pendências e financeiro de onde estiver, pelo celular. Dados fictícios." },
   ];
 
   function escapeHtml(str) {
@@ -109,7 +111,7 @@
     "Portal do Cliente": {
       shots: TRILHAR_SHOTS,
       urlLabel: "trilhar · painel administrativo",
-      portalKey: "pc",
+      portalKeys: ["pc", "cc"],
       portalUrlLabel: "trilhar · portal do cliente",
       heading: 'Um portal para um escritório de contabilidade, <span style="color:#457528">feito para a rotina dele.</span>',
       intro: "O administrador publica boletos e documentos, e o cliente acessa o portal para pagar. Abra o caso para ver as telas e o detalhamento técnico, com os dados pessoais borrados.",
@@ -157,7 +159,7 @@
       const imgs = shots.map((s, i) =>
         s.illustration
           ? `<div data-case-shot="${s.key}" style="position:absolute;inset:0;opacity:${i === 0 ? 1 : 0};transition:opacity .7s ease;background:#171c2b;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:14.873cqw 1fr;pointer-events:none">${PORTAL_DASH_HTML}</div>`
-          : `<img src="${s.src}" alt="Painel administrativo: ${escapeHtml(s.label)}" loading="lazy" data-case-shot="${s.key}" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:${i === 0 ? 1 : 0};transition:opacity .7s ease">`
+          : `<img src="${s.src}" alt="${escapeHtml(s.alt || "Painel administrativo: " + s.label)}" loading="lazy" data-case-shot="${s.key}" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:${i === 0 ? 1 : 0};transition:opacity .7s ease">`
       ).join("");
 
       const dots = shots.map(
@@ -221,7 +223,7 @@
       ? tabShots
           .map(
             (shot, i) =>
-              `<img src="${shot.src}" alt="Interface do sistema ${escapeHtml(project.title)}" loading="lazy" data-tab-img="${i}" ${i === 0 ? "" : "hidden"} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block" />`
+              `<img src="${shot.src}" alt="${escapeHtml(shot.alt || "Interface do sistema " + project.title)}" loading="lazy" data-tab-img="${i}" ${i === 0 ? "" : "hidden"} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block" />`
           )
           .join("")
       : `<span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center;font-family:'Lexend Exa',sans-serif;font-size:3rem;color:#457528;opacity:.4">${String(index + 1).padStart(2, "0")}</span>`;
@@ -325,7 +327,7 @@
         b.style.color = active ? "#fffceb" : "#0e0f0b";
       });
       if (labelEl) labelEl.textContent = "//" + String(i + 1).padStart(2, "0") + " " + shots[i].label;
-      if (urlEl) urlEl.textContent = copy.portalKey && tab === copy.portalKey ? copy.portalUrlLabel : copy.urlLabel;
+      if (urlEl) urlEl.textContent = (copy.portalKeys || []).includes(tab) ? copy.portalUrlLabel : copy.urlLabel;
     }
 
     function setTab(key) { tab = key; render(); }
@@ -393,7 +395,7 @@
             ${
               shot.illustration
                 ? `<div style="position:relative;width:100%;aspect-ratio:1896/937;overflow:hidden;container-type:inline-size"><div style="position:absolute;inset:0;background:#171c2b;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:14.873cqw 1fr">${PORTAL_DASH_HTML}</div></div>`
-                : `<img src="${shot.src}" alt="Interface do sistema ${escapeHtml(project.title)}" loading="lazy" style="width:100%;display:block" />`
+                : `<img src="${shot.src}" alt="${escapeHtml(shot.alt || "Interface do sistema " + project.title)}" loading="lazy" style="width:100%;display:block" />`
             }
             <figcaption style="padding:.85em 1em;font-size:.82rem;color:rgba(14,15,11,.56);background:#efeedb">${escapeHtml(shot.caption)}</figcaption>
           </figure>
