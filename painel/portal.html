@@ -58,28 +58,26 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
   // Monta o link direto do WhatsApp (wa.me) com mensagem já pronta, a
   // partir do número cadastrado — assume DDI 55 quando a pessoa só
   // digitou o número local (com DDD), que é o caso mais comum aqui.
-  var waUrl = function (contato, nome, dor) {
+  var waUrl = function (contato, nome, dor, gancho) {
     var digits = String(contato || "").replace(/\D/g, "");
     if (!digits) return "";
     if (digits.length <= 11) digits = "55" + digits;
     // Tira parênteses do nome (ex.: "Clínica X (Odontologia)") pra soar
     // como uma saudação de verdade, não o nome de cadastro completo.
     var nomeLimpo = (nome || "").replace(/\s*\([^)]*\)/g, "").trim();
-    var saud = "Oi" + (nomeLimpo ? ", " + nomeLimpo : "") + "! Tudo bem? Aqui é a Lorena, da buov.ai. ";
+    // Mensagem: abertura curta + uma frase personalizada (o "gancho",
+    // escrito sobre o que se viu no negócio) + a oferta + o convite.
+    // Sem gancho, cai numa frase genérica — melhor preencher o campo.
     var d = String(dor || "");
     var semSite = /^(sem|n[ãa]o tem)\b.{0,12}site/i.test(d.trim());
-    var visualDatado = /datad|antig|ultrapass|desorganiz|\blent|legibilidade/i.test(d);
-    var msg;
-    if (!d || semSite) {
-      // Sem site: sem a observação colada (a "dor" não cabe no meio da frase).
-      msg = saud + "Vi o trabalho de vocês e achei bem bacana. Hoje o agendamento é só pelo WhatsApp. Eu faço sites com agendamento online dentro do próprio site, com um painel pra organizar os horários. Posso te mostrar como ficaria?";
-    } else if (visualDatado) {
-      // Tem site, mas o visual está datado: não comenta o visual, só oferece o agendamento.
-      msg = saud + "Vi o trabalho de vocês e achei bem bacana. Eu desenvolvo sites com agendamento online dentro do próprio site, e um painel pra organizar os horários. Posso te mostrar como ficaria?";
-    } else {
-      // Tem site, mas o botão de agendar cai no WhatsApp.
-      msg = saud + "Vi o site de vocês e gostei bastante. Reparei que o botão de agendar leva direto pro WhatsApp. Eu faço agendamento online dentro do próprio site, com um painel pra organizar os horários. Posso te mostrar como ficaria?";
-    }
+    var g = String(gancho || "").trim();
+    if (!g) g = "Vi o trabalho de vocês e quis me apresentar.";
+    var oferta = semSite
+      ? "Faço sites com agendamento online, onde o paciente marca direto, sem depender do WhatsApp."
+      : /whatsapp/i.test(d + " " + g)
+        ? "Faço agendamento que funciona dentro do próprio site, com um painel pra organizar os pedidos."
+        : "Trabalho com sites e agendamento online pra clínicas.";
+    var msg = "Oi, tudo bem? Aqui é a Lorena, desenvolvo sites e sistemas aqui em Sergipe. " + g + " " + oferta + " Posso te mostrar como ficaria?";
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(msg);
   };
   var ESTADOS_BR = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
@@ -535,7 +533,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
       D.contactMessages = contactMsgRes.data || [];
       D.siteViews = siteViewsRes.data || [];
       D.gsc = gscRes.data || null;
-      D.prospects = (prospectsRes.data || []).map(function (z) { return { id: z.id, nome: z.nome, prioridade: z.prioridade || "", setor: z.setor || "", estado: z.estado || "", cidade: z.cidade || "", meio: z.meio_contato || "", contato: z.contato || "", site: z.site || "", acao: z.acao || "", quando: z.quando || "", estrategia: z.estrategia || "", dor: z.dor || "", status: z.status || "Novo", criadoEm: z.created_at || "", contatado: !!z.contatado, reuniaoAgendada: !!z.reuniao_agendada }; });
+      D.prospects = (prospectsRes.data || []).map(function (z) { return { id: z.id, nome: z.nome, prioridade: z.prioridade || "", setor: z.setor || "", estado: z.estado || "", cidade: z.cidade || "", meio: z.meio_contato || "", contato: z.contato || "", site: z.site || "", acao: z.acao || "", quando: z.quando || "", estrategia: z.estrategia || "", dor: z.dor || "", gancho: z.gancho || "", status: z.status || "Novo", criadoEm: z.created_at || "", contatado: !!z.contatado, reuniaoAgendada: !!z.reuniao_agendada }; });
       D.admins = (adminsRes.data || []).map(function (a) { return { id: a.id, name: a.name, email: (a.email || "").toLowerCase(), avatarUrl: a.avatar_url || "" }; });
 
       D.users = (teamRes.data || []).map(function (u) { return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, ativo: u.ativo }; });
@@ -1141,7 +1139,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
         var zsel = S.zsel ? D.prospects.filter(function (z) { return z.id === S.zsel; })[0] : null;
         var PRIO_ORDER = { Alta: 0, "Média": 1, Baixa: 2 };
         var prioOf = function (z) { return PRIO_ORDER[z.prioridade] !== undefined ? PRIO_ORDER[z.prioridade] : 3; };
-        var seedZForm = function (z) { return { nome: z.nome, prioridade: z.prioridade, setor: z.setor, estado: z.estado, cidade: z.cidade, meio: z.meio, contato: z.contato, site: z.site, acao: z.acao, quando: z.quando ? z.quando.slice(0, 16) : "", estrategia: z.estrategia, dor: z.dor, status: z.status }; };
+        var seedZForm = function (z) { return { nome: z.nome, prioridade: z.prioridade, setor: z.setor, estado: z.estado, cidade: z.cidade, meio: z.meio, contato: z.contato, site: z.site, acao: z.acao, quando: z.quando ? z.quando.slice(0, 16) : "", estrategia: z.estrategia, dor: z.dor, gancho: z.gancho, status: z.status }; };
         // Prazo de 10 dias, a partir do cadastro, pra fazer o primeiro
         // contato. Depois de contatada, o prazo deixa de valer.
         var CONTACT_DEADLINE_DAYS = 10;
@@ -1223,7 +1221,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           title = zsel.nome; kicker = [zsel.setor, [zsel.cidade, zsel.estado].filter(Boolean).join(" / ")].filter(Boolean).join(" · ") || "Prospecção"; out.v_zFicha = true;
           out.zChipBg = c[0]; out.zChipFg = c[1]; out.zStatus = zsel.status;
           out.zHasPrio = !!pc2; out.zPrioBg = pc2 ? pc2[0] : ""; out.zPrioFg = pc2 ? pc2[1] : ""; out.zPrioridade = zsel.prioridade || "";
-          out.zWaUrl = waUrl(zsel.contato, zsel.nome, zsel.dor);
+          out.zWaUrl = waUrl(zsel.contato, zsel.nome, zsel.dor, zsel.gancho);
           var zDigits = String(zsel.contato || "").replace(/\D/g, "");
           if (zDigits && zDigits.length <= 11) zDigits = "55" + zDigits;
           out.zTelUrl = zDigits ? "tel:+" + zDigits : "";
@@ -1255,9 +1253,9 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
             if (!(F.nome || "").trim()) return;
             save(function (d) {
               var z = d.prospects.filter(function (x) { return x.id === zsel.id; })[0];
-              if (z) Object.assign(z, { nome: F.nome, prioridade: F.prioridade || "", setor: F.setor || "", estado: F.estado || "", cidade: F.cidade || "", meio: F.meio || "", contato: F.contato || "", site: F.site || "", acao: F.acao || "", quando: F.quando || "", estrategia: F.estrategia || "", dor: F.dor || "", status: F.status || "Novo" });
+              if (z) Object.assign(z, { nome: F.nome, prioridade: F.prioridade || "", setor: F.setor || "", estado: F.estado || "", cidade: F.cidade || "", meio: F.meio || "", contato: F.contato || "", site: F.site || "", acao: F.acao || "", quando: F.quando || "", estrategia: F.estrategia || "", dor: F.dor || "", gancho: F.gancho || "", status: F.status || "Novo" });
             }, null, function (d) {
-              var payload = { nome: F.nome, prioridade: F.prioridade || null, setor: F.setor || null, estado: F.estado || null, cidade: F.cidade || null, meio_contato: F.meio || null, contato: F.contato || null, site: F.site || null, acao: F.acao || null, quando: F.quando || null, estrategia: F.estrategia || null, dor: F.dor || null, status: F.status || "Novo" };
+              var payload = { nome: F.nome, prioridade: F.prioridade || null, setor: F.setor || null, estado: F.estado || null, cidade: F.cidade || null, meio_contato: F.meio || null, contato: F.contato || null, site: F.site || null, acao: F.acao || null, quando: F.quando || null, estrategia: F.estrategia || null, dor: F.dor || null, gancho: F.gancho || null, status: F.status || "Novo" };
               return sb().from("prospects").update(payload).eq("id", zsel.id);
             });
           };
@@ -1296,6 +1294,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           out.zSiteUrl = zf.site || "";
           out.zEstrategiaField = { key: "estrategia", value: zf.estrategia || "", chH: zfH("estrategia", false), blurH: zCommitH };
           out.zDorField = { key: "dor", value: zf.dor || "", chH: zfH("dor", false), blurH: zCommitH };
+          out.zGanchoField = { key: "gancho", value: zf.gancho || "", chH: zfH("gancho", false), blurH: zCommitH };
         }
       }
       if (V === "propostas") {
@@ -1743,17 +1742,18 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           inp("Link do site (se tiver)", "site", "https://..."),
           sl("Próxima ação", "acao", [{ v: "Ligar", l: "Ligar" }, { v: "Mensagem", l: "Mandar mensagem" }, { v: "Pesquisar", l: "Pesquisar mais (achar telefone/site)" }, { v: "Reunião", l: "Agendar reunião" }]),
           inp("Quando", "quando", "", "datetime-local"),
+          area("Frase da mensagem", "gancho", "Uma frase sobre algo que você viu no negócio deles"),
           area("Estratégia", "estrategia", "Como abordar, o que oferecer"),
           area("Dor percebida", "dor", "Qual problema essa pessoa ou empresa parece ter"),
           sl("Status", "status", [{ v: "Novo", l: "Novo" }, { v: "Contatado", l: "Contatado" }, { v: "Respondeu", l: "Respondeu" }, { v: "Sem interesse", l: "Sem interesse" }, { v: "Convertido", l: "Convertido em cliente" }])
         ], req: ["nome"],
         go: function (d) {
-          var vals = { nome: F.nome, prioridade: F.prioridade || "", setor: F.setor || "", estado: F.estado || "", cidade: F.cidade || "", meio: F.meio || "", contato: F.contato || "", site: F.site || "", acao: F.acao || "", quando: F.quando || "", estrategia: F.estrategia || "", dor: F.dor || "", status: F.status || "Novo" };
+          var vals = { nome: F.nome, prioridade: F.prioridade || "", setor: F.setor || "", estado: F.estado || "", cidade: F.cidade || "", meio: F.meio || "", contato: F.contato || "", site: F.site || "", acao: F.acao || "", quando: F.quando || "", estrategia: F.estrategia || "", dor: F.dor || "", gancho: F.gancho || "", status: F.status || "Novo" };
           if (F.id) { var z = d.prospects.filter(function (x) { return x.id === F.id; })[0]; if (z) Object.assign(z, vals); }
           else d.prospects.unshift(Object.assign({ id: "z" + Date.now() }, vals));
         }, toast: F.id ? "Prospecção atualizada" : "Prospecção registrada",
         remote: function (d) {
-          var payload = { nome: F.nome, prioridade: F.prioridade || null, setor: F.setor || null, estado: F.estado || null, cidade: F.cidade || null, meio_contato: F.meio || null, contato: F.contato || null, site: F.site || null, acao: F.acao || null, quando: F.quando || null, estrategia: F.estrategia || null, dor: F.dor || null, status: F.status || "Novo" };
+          var payload = { nome: F.nome, prioridade: F.prioridade || null, setor: F.setor || null, estado: F.estado || null, cidade: F.cidade || null, meio_contato: F.meio || null, contato: F.contato || null, site: F.site || null, acao: F.acao || null, quando: F.quando || null, estrategia: F.estrategia || null, dor: F.dor || null, gancho: F.gancho || null, status: F.status || "Novo" };
           if (F.id) return sb().from("prospects").update(payload).eq("id", F.id);
           return sb().from("prospects").insert(payload).select().single().then(function (res) { if (res.error) throw res.error; d.prospects[0].id = res.data.id; });
         } }
@@ -2553,7 +2553,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
     var area = function (label, f) {
       return '<label style="display:flex;flex-direction:column;gap:6px"><span style="font-family:\'Lexend Exa\',sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">' + esc(label) + '</span><textarea data-ch="' + f.chH + '" data-blurh="' + f.blurH + '" data-field="' + esc(f.key) + '" rows="4" placeholder="Nada registrado ainda." style="background:var(--field);border:1px solid var(--line2);color:var(--ink);padding:11px 13px;font:inherit;font-size:14px;outline:none;width:100%;resize:vertical">' + esc(f.value) + "</textarea></label>";
     };
-    return '<div style="display:flex;flex-direction:column;gap:24px">' + fields + flags + actions + area("Estratégia", V.zEstrategiaField) + area("Dor percebida", V.zDorField) + "</div>";
+    return '<div style="display:flex;flex-direction:column;gap:24px">' + fields + flags + actions + area("Frase da mensagem (o que você viu no negócio)", V.zGanchoField) + area("Estratégia", V.zEstrategiaField) + area("Dor percebida", V.zDorField) + "</div>";
   }
 
   function buildPropostas(V) {
