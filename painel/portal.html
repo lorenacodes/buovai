@@ -1131,7 +1131,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           if (z.contatado) return { label: "", overdue: false };
           var diasPassados = Math.floor((Date.now() - new Date(z.criadoEm).getTime()) / 86400000);
           var restam = CONTACT_DEADLINE_DAYS - diasPassados;
-          if (restam < 0) return { label: "prazo vencido há " + (-restam) + "d", overdue: true };
+          if (restam < 0) return { label: "", overdue: false };
           if (restam === 0) return { label: "prazo vence hoje", overdue: false, urgent: true };
           return { label: "faltam " + restam + "d pro prazo", overdue: false };
         };
