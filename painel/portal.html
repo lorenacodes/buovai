@@ -55,12 +55,24 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
     var digits = String(contato || "").replace(/\D/g, "");
     if (!digits) return "";
     if (digits.length <= 11) digits = "55" + digits;
-    var lowerFirst = function (s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; };
     // Tira parênteses do nome (ex.: "Clínica X (Odontologia)") pra soar
     // como uma saudação de verdade, não o nome de cadastro completo.
     var nomeLimpo = (nome || "").replace(/\s*\([^)]*\)/g, "").trim();
-    var observacao = dor ? "só reparei que " + lowerFirst(dor.trim().replace(/\s*[\u2014\u2013]\s*/g, ", ")).replace(/\.?\s*$/, ".") + " " : "e achei que a presença digital de vocês pode ficar ainda mais forte. ";
-    var msg = "Oi" + (nomeLimpo ? ", " + nomeLimpo : "") + "! Tudo bem? Aqui é a Lorena, da buov.ai. Vi o trabalho de vocês e achei bem bacana, " + observacao + "Ajudo negócios como o seu a terem um site com agendamento online, bem mais prático que ficar só no WhatsApp.";
+    var saud = "Oi" + (nomeLimpo ? ", " + nomeLimpo : "") + "! Tudo bem? Aqui é a Lorena, da buov.ai. ";
+    var d = String(dor || "");
+    var semSite = /^(sem|n[ãa]o tem)\b.{0,12}site/i.test(d.trim());
+    var visualDatado = /datad|antig|ultrapass|desorganiz|\blent|legibilidade/i.test(d);
+    var msg;
+    if (!d || semSite) {
+      // Sem site: sem a observação colada (a "dor" não cabe no meio da frase).
+      msg = saud + "Vi o trabalho de vocês e achei bem bacana. Hoje o agendamento é só pelo WhatsApp. Eu faço sites com agendamento online dentro do próprio site, com um painel pra organizar os horários. Posso te mostrar como ficaria?";
+    } else if (visualDatado) {
+      // Tem site, mas o visual está datado: não comenta o visual, só oferece o agendamento.
+      msg = saud + "Vi o trabalho de vocês e achei bem bacana. Eu desenvolvo sites com agendamento online dentro do próprio site, e um painel pra organizar os horários. Posso te mostrar como ficaria?";
+    } else {
+      // Tem site, mas o botão de agendar cai no WhatsApp.
+      msg = saud + "Vi o site de vocês e gostei bastante. Reparei que o botão de agendar leva direto pro WhatsApp. Eu faço agendamento online dentro do próprio site, com um painel pra organizar os horários. Posso te mostrar como ficaria?";
+    }
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(msg);
   };
   var ESTADOS_BR = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
