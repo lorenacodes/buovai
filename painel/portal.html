@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portal | buov.ai</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest?v=2">
@@ -23,6 +23,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
 @keyframes botBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes botBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes balloonUp{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translateY(-115vh) translateX(var(--bx,20px)) rotate(var(--br,8deg));opacity:0}}
+@media(max-width:759px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 #zCelebrate,#zCelebrateBig{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 #zCelebrate span,#zCelebrateBig span{position:absolute;bottom:-80px;display:flex;flex-direction:column;align-items:center;animation:balloonUp 4.2s ease-in forwards}
 #zCelebrateBig span{animation-duration:5.6s}
@@ -686,7 +687,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
     var dateLine = SEM[today.getDay()] + ", " + today.getDate() + " de " + MESES_LONG[today.getMonth()];
     var V = S.view, sel = D.projects.filter(function (p) { return p.id === S.sel; })[0];
 
-    var item = function (k, label, count) { return { label: label, count: count ? String(count) : "", hasCount: !!count, bd: V === k ? "var(--accTxt)" : "transparent", bg: V === k ? "var(--accSoft)" : "transparent", fg: V === k ? "var(--accTxt)" : "var(--ink2)", h: reg(function () { go(k, { filter: null }); }) }; };
+    var item = function (k, label, count) { return { k: k, active: V === k, label: label, count: count ? String(count) : "", hasCount: !!count, bd: V === k ? "var(--accTxt)" : "transparent", bg: V === k ? "var(--accSoft)" : "transparent", fg: V === k ? "var(--accTxt)" : "var(--ink2)", h: reg(function () { S.moreOpen = false; go(k, { filter: null }); }) }; };
     var groups = admin ? [
       ["Operação", [item("inicio", "Visão geral"), item("projetos", "Projetos", metricProjects.filter(function (p) { return p.status !== "Concluído"; }).length), item("clientes", "Clientes", metricClients.length), item("cofre", "Cofre de acessos"), item("agenda", "Agenda", upcoming.length)]],
       ["Comercial", [item("funil", "Funil", leadsOpen), item("prospeccao", "Prospecção", D.prospects.filter(function (z) { return z.status !== "Convertido" && z.status !== "Sem interesse"; }).length), item("propostas", "Propostas e contratos")]],
@@ -1845,6 +1846,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
 
     return Object.assign({
       narrow: narrow, light: light, admin: admin,
+      moreOpen: !!S.moreOpen, openMoreH: reg(function () { S.moreOpen = true; render(); }), closeMoreH: reg(function () { S.moreOpen = false; render(); }),
       sideCollapsed: sideCollapsed, sideW: sideW, toggleSideH: toggleSideH,
       shellCols: narrow ? "minmax(0,1fr)" : (sideCollapsed ? "0px minmax(0,1fr)" : sideW + "px minmax(0,1fr)"), asideDir: narrow ? "row" : "column", asideGap: narrow ? "14px" : "26px", asidePad: narrow ? "10px 14px" : "22px 12px", asideH: narrow ? "auto" : "100vh", asideOv: narrow ? "auto" : "hidden", asideOvY: narrow ? "hidden" : "auto", asideAlign: narrow ? "center" : "stretch",
       navFlex: narrow ? "0 0 auto" : "1", navGap: narrow ? "4px" : "22px", wideSide: !narrow && admin, footDir: narrow ? "row" : "column", footPad: narrow ? "0" : "16px", footBorder: narrow ? "0" : "1px solid var(--line)", footAlign: narrow ? "center" : "stretch",
@@ -2042,7 +2044,81 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
     return '<button ' + h(V.toggleSideH) + ' aria-label="Mostrar menu" title="Mostrar menu" style="width:26px;height:26px;border:1px solid var(--line2);background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;font-size:11px;line-height:1;flex:none">»</button>';
   }
 
+  // Ícones da barra inferior (celular): um traço simples por tela.
+  var TAB_ICONS = {
+    inicio: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    projetos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    clientes: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    cofre: '<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    agenda: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    funil: '<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
+    prospeccao: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+    propostas: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+    financeiro: '<rect x="2" y="6" width="20" height="13" rx="1"/><path d="M2 10h20M6 15h4"/>',
+    modelos: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+    equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-3-5.7"/>',
+    andamento: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    documentos: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+    cobrancas: '<rect x="2" y="6" width="20" height="13" rx="1"/><path d="M2 10h20M6 15h4"/>',
+    acessos: '<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    suporte: '<path d="M4 5h16v11H9l-5 4z"/>',
+    mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
+  };
+  var tabIcon = function (k, size) {
+    return '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TAB_ICONS[k] || TAB_ICONS.mais) + "</svg>";
+  };
+
+  // Celular: o menu sai do topo e vira uma barra fixa embaixo, com os
+  // atalhos principais e um "Mais" que abre o resto (pedido da Lorena,
+  // no estilo do app da Trilhar Contabilidade). No topo fica só a
+  // logo e o avatar.
+  function buildAsideNarrow(V) {
+    var logoSrc = V.isDark ? "../assets/img/logo-wordmark-light.svg" : "../assets/img/logo-wordmark-dark.svg";
+    var all = [];
+    V.navGroups.forEach(function (g) { g.items.forEach(function (n) { all.push({ n: n, group: g.label }); }); });
+    var mainKeys = V.admin ? ["inicio", "projetos", "clientes", "prospeccao"] : ["andamento", "documentos", "cobrancas", "suporte"];
+    var tabs = mainKeys.map(function (k) { return all.filter(function (x) { return x.n.k === k; })[0]; }).filter(Boolean);
+    var rest = all.filter(function (x) { return mainKeys.indexOf(x.n.k) < 0; });
+    var restActive = rest.some(function (x) { return x.n.active; });
+    var tabBtn = function (label, icon, active, handler, count) {
+      return '<button ' + h(handler) + ' aria-label="' + esc(label) + '"' + (active ? ' aria-current="page"' : "") + ' style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;border:0;background:none;cursor:pointer;font-family:\'Lexend Exa\',sans-serif;font-size:10px;letter-spacing:.01em;color:' + (active ? "var(--accTxt)" : "var(--mute)") + '">'
+        + '<span style="position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:28px;border-radius:14px;background:' + (active ? "var(--accSoft)" : "transparent") + '">' + icon
+        + (count ? '<span style="position:absolute;top:-2px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accTxt);color:var(--bg);font-size:9px;line-height:15px;text-align:center">' + esc(count) + "</span>" : "") + "</span>"
+        + '<span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:' + (active ? "500" : "400") + '">' + esc(label) + "</span></button>";
+    };
+    var shortLabel = { "Documentos e entregas": "Documentos", "Propostas e contratos": "Propostas", "Cofre de acessos": "Cofre", "Visão geral": "Visão geral", "Modelos de projeto": "Modelos", "Equipe e permissões": "Equipe", "Senhas e acessos": "Acessos" };
+    var bar = '<nav aria-label="Menu principal" style="position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--panel);border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom,0px)">'
+      + tabs.map(function (x) { return tabBtn(shortLabel[x.n.label] || x.n.label, tabIcon(x.n.k), x.n.active, x.n.h, x.n.hasCount && x.n.k !== "inicio" ? x.n.count : ""); }).join("")
+      + tabBtn("Mais", tabIcon("mais"), restActive || V.moreOpen, V.openMoreH, "")
+      + "</nav>";
+    var sheet = "";
+    if (V.moreOpen) {
+      var lastG = "";
+      var rows = rest.map(function (x) {
+        var head = x.group !== lastG && V.admin ? '<div style="font-family:\'Lexend Exa\',sans-serif;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:14px 4px 6px">' + esc(x.group) + "</div>" : "";
+        lastG = x.group;
+        return head + '<button ' + h(x.n.h) + ' style="display:flex;align-items:center;gap:14px;width:100%;padding:13px 10px;border:0;background:' + (x.n.active ? "var(--accSoft)" : "none") + ';color:' + (x.n.active ? "var(--accTxt)" : "var(--ink)") + ';font-family:\'Lexend Exa\',sans-serif;font-size:13px;text-align:left;cursor:pointer">' + tabIcon(x.n.k, 20)
+          + '<span style="flex:1">' + esc(x.n.label) + "</span>" + (x.n.hasCount ? '<span style="font-size:11px;color:var(--mute)">' + esc(x.n.count) + "</span>" : "") + "</button>";
+      }).join("");
+      sheet = '<div data-h="' + V.closeMoreH + '" style="position:fixed;inset:0;z-index:52;background:var(--overlay);backdrop-filter:blur(2px)"></div>'
+        + '<div role="dialog" aria-label="Mais opções" style="position:fixed;left:0;right:0;bottom:0;z-index:53;max-height:78vh;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line2);box-shadow:0 -20px 50px rgba(0,0,0,.35);padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px))">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 4px 4px"><span style="font-family:\'Lexend Exa\',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Mais</span>'
+        + '<button ' + h(V.closeMoreH) + ' aria-label="Fechar" style="border:0;background:none;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;padding:2px 6px">×</button></div>'
+        + rows
+        + '<a href="../index.html" style="display:block;margin-top:14px;padding:12px 10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)">←︎ Voltar ao site</a>'
+        + "</div>";
+    }
+    return '<aside style="background:var(--wash);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px">'
+      + '<a href="index.html" style="line-height:0"><img src="' + logoSrc + '" alt="buov.ai" style="height:36px;width:auto"></a>'
+      + '<button id="avatarBtn" ' + h(V.avatarClickH) + ' aria-label="Menu da conta" aria-haspopup="true" aria-expanded="' + (V.userMenuOpen ? "true" : "false") + '" style="display:flex;align-items:center;gap:9px;padding:2px;border:0;background:none;cursor:pointer;font:inherit">'
+      + '<span style="width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line2);background:var(--accSoft);color:var(--accTxt);display:flex;align-items:center;justify-content:center;font-family:\'Lexend Exa\',sans-serif;font-size:12px">'
+      + (V.meAvatarUrl ? '<img src="' + esc(V.meAvatarUrl) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(V.meInitials)) + "</span></button>"
+      + '<input type="file" accept="image/*" id="avatarFileInput" data-fileh="' + V.avatarUploadH + '" style="display:none">'
+      + bar + sheet + "</aside>";
+  }
+
   function buildAside(V) {
+    if (V.narrow) return buildAsideNarrow(V);
     // Vazio, não ausente: o grid tem 2 colunas (menu + conteúdo) — sem
     // um primeiro filho aqui, o conteúdo principal (buildMain) seria
     // auto-posicionado na primeira coluna (0px) em vez da segunda, e o
@@ -2886,14 +2962,14 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
   function buildBot(V) {
     if (!V.showBot) return "";
     var botIcon = BOT_ICON;
-    var btn = '<button ' + h(V.toggleHelpH) + ' aria-label="Ajuda com o portal" style="position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;font-family:\'Lexend Exa\',sans-serif;font-size:11px;box-shadow:0 14px 40px rgba(0,0,0,.25)"><span style="width:40px;line-height:0;animation:botBob 3.2s ease-in-out infinite">' + botIcon + "</span><span>" + esc(V.helpBtnLabel) + "</span></button>";
+    var btn = '<button ' + h(V.toggleHelpH) + ' aria-label="Ajuda com o portal" style="position:fixed;right:' + (V.narrow ? "14px" : "22px") + ';bottom:' + (V.narrow ? "calc(84px + env(safe-area-inset-bottom,0px))" : "22px") + ';z-index:40;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;font-family:\'Lexend Exa\',sans-serif;font-size:11px;box-shadow:0 14px 40px rgba(0,0,0,.25)"><span style="width:40px;line-height:0;animation:botBob 3.2s ease-in-out infinite">' + botIcon + "</span><span>" + esc(V.helpBtnLabel) + "</span></button>";
     var panel = "";
     if (V.helpOpen) {
       var log = V.helpLog.map(function (m) {
         return '<div style="display:flex;flex-direction:column;align-items:' + m.align + ';gap:8px"><span style="max-width:88%;padding:11px 13px;font-size:13.5px;line-height:1.55;background:' + m.bg + ";color:" + m.fg + ';white-space:pre-line">' + esc(m.text) + "</span>" + (m.hasGo ? '<button ' + h(m.goH) + ' style="padding:7px 11px;border:1px solid var(--line2);background:none;color:var(--accTxt);font-family:\'Lexend Exa\',sans-serif;font-size:11px;cursor:pointer">' + esc(m.goLabel) + " →︎</button>" : "") + "</div>";
       }).join("");
       var sugg = V.helpSugg.map(function (s) { return '<button ' + h(s.h) + ' style="padding:7px 10px;border:1px solid var(--line2);background:none;color:var(--ink2);font-size:12px;cursor:pointer;text-align:left">' + esc(s.q) + "</button>"; }).join("");
-      panel = '<div style="position:fixed;right:22px;bottom:92px;z-index:41;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.3)">'
+      panel = '<div style="position:fixed;right:' + (V.narrow ? "14px" : "22px") + ';bottom:' + (V.narrow ? "calc(154px + env(safe-area-inset-bottom,0px))" : "92px") + ';z-index:41;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.3)">'
         + '<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)"><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-family:\'Lexend Exa\',sans-serif;font-size:13px">Assistente do portal</span><span style="font-size:12px;color:var(--mute)">Explica como cada parte funciona</span></span><button ' + h(V.toggleHelpH) + ' aria-label="Fechar ajuda" style="border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;line-height:1">×</button></div>'
         + '<div id="helpLogEl" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">' + log + "</div>"
         + '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px">' + sugg + "</div>"
@@ -2959,7 +3035,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
 
   function buildToast(V) {
     if (!V.hasToast) return "";
-    return '<div style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:12px 18px;background:var(--btnBg);color:var(--btnFg);font-size:14px;font-weight:600;animation:modIn .3s both">' + esc(V.toast) + "</div>";
+    return '<div style="position:fixed;left:50%;bottom:' + (V.narrow ? "calc(88px + env(safe-area-inset-bottom,0px))" : "28px") + ';transform:translateX(-50%);z-index:60;padding:12px 18px;background:var(--btnBg);color:var(--btnFg);font-size:14px;font-weight:600;animation:modIn .3s both">' + esc(V.toast) + "</div>";
   }
 
   function render() {
