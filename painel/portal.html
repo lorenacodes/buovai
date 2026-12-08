@@ -1223,7 +1223,10 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           title = zsel.nome; kicker = [zsel.setor, [zsel.cidade, zsel.estado].filter(Boolean).join(" / ")].filter(Boolean).join(" · ") || "Prospecção"; out.v_zFicha = true;
           out.zChipBg = c[0]; out.zChipFg = c[1]; out.zStatus = zsel.status;
           out.zHasPrio = !!pc2; out.zPrioBg = pc2 ? pc2[0] : ""; out.zPrioFg = pc2 ? pc2[1] : ""; out.zPrioridade = zsel.prioridade || "";
-          out.zWaUrl = zsel.meio === "telefone" ? waUrl(zsel.contato, zsel.nome, zsel.dor) : "";
+          out.zWaUrl = waUrl(zsel.contato, zsel.nome, zsel.dor);
+          var zDigits = String(zsel.contato || "").replace(/\D/g, "");
+          if (zDigits && zDigits.length <= 11) zDigits = "55" + zDigits;
+          out.zTelUrl = zDigits ? "tel:+" + zDigits : "";
           out.zCanConvert = zsel.status !== "Convertido";
           out.zConvertH = convertProspectH(zsel);
           out.zContatado = !!zsel.contatado;
@@ -2543,6 +2546,7 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
       + "</div>";
     var actions = '<div style="display:flex;gap:8px;flex-wrap:wrap">'
       + (V.zWaUrl ? '<a href="' + esc(V.zWaUrl) + '" target="_blank" rel="noopener" style="padding:11px 16px;border:1px solid var(--line2);background:none;color:var(--ink);font-family:\'Lexend Exa\',sans-serif;font-size:12px;cursor:pointer;text-decoration:none">Chamar no WhatsApp</a>' : "")
+      + (V.zTelUrl ? '<a href="' + esc(V.zTelUrl) + '" style="padding:11px 16px;border:1px solid var(--line2);background:none;color:var(--ink);font-family:\'Lexend Exa\',sans-serif;font-size:12px;cursor:pointer;text-decoration:none">Ligar</a>' : '<span style="padding:11px 0;font-size:12px;color:var(--mute)">Sem telefone cadastrado</span>')
       + (V.zSiteUrl ? '<a href="' + esc(V.zSiteUrl) + '" target="_blank" rel="noopener" style="padding:11px 16px;border:1px solid var(--line2);background:none;color:var(--ink);font-family:\'Lexend Exa\',sans-serif;font-size:12px;cursor:pointer;text-decoration:none">Ver site</a>' : "")
       + (V.zCanConvert ? '<button ' + h(V.zConvertH) + ' style="padding:11px 16px;border:0;background:var(--btnBg);color:var(--btnFg);font-family:\'Lexend Exa\',sans-serif;font-size:12px;font-weight:600;cursor:pointer">Converter em cliente</button>' : "")
       + "</div>";
