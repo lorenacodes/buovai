@@ -1872,7 +1872,8 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
       saveProfileNameH: reg(function () {
         var name = (S.profileNameDraft || "").trim();
         if (!name || !S.uid) return;
-        sb().from("admins").update({ name: name }).eq("id", S.uid).then(function (r) {
+        sb().from("admins").update({ name: name }).eq("id", S.uid).select("id").then(function (r) {
+          if (!r.error && (!r.data || !r.data.length)) r.error = new Error("0 linhas atualizadas");
           if (r.error) {
             console.error("[Buovai] Falha ao salvar nome:", r.error);
             S.toast = "Não foi possível salvar agora.";
@@ -1914,8 +1915,10 @@ a{color:var(--accTxt);text-decoration:none}a:hover{color:var(--ink)}
           // precisa ver essa foto, então basta no metadata da própria
           // conta (sem precisar de tabela/coluna nova).
           var save = admin
-            ? sb().from("admins").update({ avatar_url: url }).eq("id", S.uid).then(function (r2) {
+            ? sb().from("admins").update({ avatar_url: url }).eq("id", S.uid).select("id").then(function (r2) {
                 if (r2.error) throw r2.error;
+                // Sem permissão, o banco não dá erro: só atualiza 0 linhas.
+                if (!r2.data || !r2.data.length) throw new Error("A foto não foi gravada no cadastro (0 linhas atualizadas).");
                 var me = (S.data.admins || []).filter(function (a) { return a.id === S.uid; })[0];
                 if (me) me.avatarUrl = url;
               })
