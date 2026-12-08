@@ -65,6 +65,31 @@
     window.addEventListener("resize", () => { if (window.innerWidth >= 1100) closeNav(); });
   }
 
+  // ---- Menu inferior (<1100px): "Menu" abre o mesmo menu de tela cheia
+  // do hamburguer, e o item da seção que está na tela fica destacado.
+  (function () {
+    const bn = document.getElementById("bottomNav");
+    if (!bn) return;
+    const bnMenu = document.getElementById("bnMenu");
+    const toggle = document.getElementById("navToggle");
+    if (bnMenu && toggle) bnMenu.addEventListener("click", () => toggle.click());
+    const items = {};
+    bn.querySelectorAll("[data-bn]").forEach((el) => { items[el.dataset.bn] = el; });
+    const setActive = (id) => {
+      Object.keys(items).forEach((k) => items[k].classList.toggle("is-active", k === id));
+    };
+    if (!("IntersectionObserver" in window)) return;
+    const vis = {};
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { vis[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+      let best = null, bestR = 0;
+      Object.keys(items).forEach((id) => { if ((vis[id] || 0) > bestR) { best = id; bestR = vis[id]; } });
+      setActive(best);
+    }, { threshold: [0, .15, .3, .5, .75] });
+    Object.keys(items).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  })();
+
+
   // O CTA do cabeçalho ("Contar meu problema") só aparecia depois que o
   // hero saía de vista — até lá o cabeçalho ficava só com os links e o
   // botão fantasma "Área do cliente", com um vão grande sem nenhuma ação

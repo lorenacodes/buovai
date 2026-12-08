@@ -605,3 +605,51 @@ html.no-intro .site-intro {
    data-magnet) são montados inteiramente via estilos inline por
    js/page-fx.js, porte 1:1 de initGuide/initFooterBot/initFx do arquivo
    original — não precisam de CSS aqui. */
+
+/* ---- Menu inferior (celular/tablet, <1100px): barra fixa no rodapé da
+   tela com os atalhos principais, pra navegar com o polegar sem subir
+   até o cabeçalho. No desktop continua o menu do topo. Fica abaixo do
+   menu de tela cheia (z 40), do aviso de cookies (80) e dos modais. ---- */
+.bottom-nav { display: none; }
+
+@media (max-width: 1099px) {
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    background: rgba(255, 252, 235, .96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(14, 15, 11, .14);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    font-family: 'Lexend Exa', sans-serif;
+  }
+  .bn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: 8px 2px;
+    border: 0;
+    background: none;
+    color: #5c5f50;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .bn-item.is-active { color: #1f4905; box-shadow: inset 0 2px 0 #1f4905; }
+  .bn-item.bn-cta { background: #0e0f0b; color: #fffceb; }
+  .bn-item.bn-cta.is-active { color: #defa9a; box-shadow: none; }
+  /* espaço pro rodapé do site não ficar escondido atrás da barra, e o
+     botão do WhatsApp sobe pra não cobrir o menu */
+  body { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0)); }
+  .fab { bottom: calc(74px + env(safe-area-inset-bottom, 0)) !important; }
+}
